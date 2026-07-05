@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapeamento de Temperamento</title>
+<style>
+  :root {
+    --bg: #0e0e10;
+    --surface: #16161a;
+    --surface2: #1e1e24;
+    --border: #2a2a35;
+    --accent-gold: #c9a84c;
+    --accent-rust: #b05a3a;
+    --accent-sage: #5a8a6a;
+    --accent-slate: #4a6a8a;
+    --text-primary: #e8e6e0;
+    --text-secondary: #8a8880;
+    --text-muted: #555550;
+    --radius: 4px;
+    --font-display: 'Georgia', serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .app { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* Header */
+  .header { margin-bottom: 48px; }
+  .header-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: normal;
+    color: var(--text-primary);
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+  .header p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    max-width: 560px;
+  }
+
+  /* Progress */
+  .progress-bar {
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+    margin: 32px 0 48px;
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent-gold);
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  /* Section header */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+  .section-tag {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    font-weight: 600;
+  }
+  .tag-galenic { background: rgba(201,168,76,0.15); color: var(--accent-gold); }
+  .tag-heymans { background: rgba(176,90,58,0.15); color: var(--accent-rust); }
+  .tag-bigfive { background: rgba(90,138,106,0.15); color: var(--accent-sage); }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: normal;
+    color: var(--text-primary);
+  }
+  .section-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+    padding-left: 0;
+  }
+
+  /* Question block */
+  .question-block {
+    margin-bottom: 28px;
+    padding: 20px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .question-text {
+    font-size: 14px;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .question-num {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Likert scale */
+  .likert {
+    display: flex;
+    gap: 0;
+    width: 100%;
+  }
+  .likert-option {
+    flex: 1;
+    text-align: center;
+    cursor: pointer;
+  }
+  .likert-option input { display: none; }
+  .likert-btn {
+    display: block;
+    padding: 8px 4px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-muted);
+    font-size: 12px;
+    transition: all 0.15s;
+    border-right: none;
+    cursor: pointer;
+    user-select: none;
+  }
+  .likert-option:first-child .likert-btn { border-radius: 3px 0 0 3px; }
+  .likert-option:last-child .likert-btn { border-right: 1px solid var(--border); border-radius: 0 3px 3px 0; }
+  .likert-option input:checked + .likert-btn {
+    background: var(--accent-gold);
+    color: #0e0e10;
+    border-color: var(--accent-gold);
+    font-weight: 600;
+  }
+  .likert-option:hover .likert-btn { border-color: var(--accent-gold); color: var(--accent-gold); }
+  .likert-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* Binary choice */
+  .binary { display: flex; gap: 8px; }
+  .binary-btn {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .binary-btn:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+  .binary-btn.selected { background: var(--accent-gold); color: #0e0e10; border-color: var(--accent-gold); font-weight: 600; }
+
+  /* Navigation */
+  .nav { display: flex; gap: 12px; margin-top: 40px; align-items: center; }
+  .btn {
+    padding: 12px 28px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+    border: none;
+  }
+  .btn-primary { background: var(--accent-gold); color: #0e0e10; font-weight: 700; }
+  .btn-primary:hover { background: #d4b05a; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+  .nav-spacer { flex: 1; }
+  .error-msg { font-size: 12px; color: #c0604a; }
+
+  /* Divider */
+  .section-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 48px 0;
+  }
+
+  /* Results */
+  .results { display: none; }
+  .results-header { margin-bottom: 48px; }
+  .results-header h2 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: normal;
+    margin-bottom: 8px;
+  }
+  .results-header p { color: var(--text-secondary); font-size: 14px; }
+
+  .result-block {
+    margin-bottom: 40px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .result-block-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .result-block-header h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: normal;
+  }
+  .result-block-body { padding: 24px; }
+
+  .type-name {
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--accent-gold);
+    margin-bottom: 4px;
+  }
+  .type-subtitle { font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; }
+  .type-desc { font-size: 14px; color: var(--text-primary); line-height: 1.65; margin-bottom: 20px; }
+
+  /* Score bars */
+  .score-row { margin-bottom: 12px; }
+  .score-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+  .score-label span:first-child { color: var(--text-secondary); }
+  .score-label span:last-child { color: var(--text-muted); }
+  .score-bar-bg {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.8s ease;
+  }
+  .fill-gold { background: var(--accent-gold); }
+  .fill-rust { background: var(--accent-rust); }
+  .fill-sage { background: var(--accent-sage); }
+  .fill-slate { background: var(--accent-slate); }
+
+  /* Dimension chips */
+  .dim-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .dim-chip {
+    padding: 4px 10px;
+    border-radius: 2px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .chip-on { background: rgba(90,138,106,0.2); color: var(--accent-sage); }
+  .chip-off { background: rgba(176,90,58,0.2); color: var(--accent-rust); }
+
+  /* Parallel synthesis */
+  .synthesis {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-top: 48px;
+  }
+  .synthesis h3 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: normal;
+    margin-bottom: 8px;
+  }
+  .synthesis-intro { font-size: 13px; color: var(--text-secondary); margin-bottom: 28px; }
+  .synthesis-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 36px; }
+  .syn-cell {
+    padding: 16px;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .syn-cell-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+  .syn-cell-value { font-size: 14px; color: var(--text-primary); font-family: var(--font-display); }
+
+  /* Deep synthesis blocks */
+  .syn-section { margin-bottom: 32px; }
+  .syn-section-title {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .syn-block {
+    padding: 18px 20px;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    border-left: 3px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .syn-block.convergence { border-left-color: var(--accent-sage); }
+  .syn-block.divergence  { border-left-color: var(--accent-rust); }
+  .syn-block.tension     { border-left-color: var(--accent-gold); }
+  .syn-block.strength    { border-left-color: #6a7a9a; }
+  .syn-block.risk        { border-left-color: #8a5a4a; }
+  .syn-block-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .syn-block.convergence .syn-block-label { color: var(--accent-sage); }
+  .syn-block.divergence  .syn-block-label { color: var(--accent-rust); }
+  .syn-block.tension     .syn-block-label { color: var(--accent-gold); }
+  .syn-block.strength    .syn-block-label { color: #8a9aba; }
+  .syn-block.risk        .syn-block-label { color: #aa7a6a; }
+  .syn-block p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.75; }
+  .syn-block p + p { margin-top: 10px; }
+  .syn-block strong { color: var(--text-primary); font-weight: 600; }
+
+  .convergence-text { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+  .convergence-highlight { color: var(--text-primary); }
+
+  .restart-area { margin-top: 48px; text-align: center; }
+
+  @media (max-width: 600px) {
+    .synthesis-grid { grid-template-columns: 1fr; }
+    .likert-btn { font-size: 11px; padding: 6px 2px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-eyebrow">Instrumento de Autoconhecimento</div>
+    <h1>Mapeamento de Temperamento</h1>
+    <p>Três sistemas independentes, três leituras paralelas. Cada modelo é medido pelos seus próprios itens e lógica interna. A síntese final aponta convergências e divergências entre eles.</p>
+  </div>
+
+  <!-- FORM -->
+  <div id="form-view">
+    <div class="progress-label" id="progress-label">Seção 1 de 3</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:5%"></div></div>
+
+    <!-- SECTION 1: GALENIC -->
+    <div id="section-galenic">
+      <div class="section-header">
+        <span class="section-tag tag-galenic">Modelo I</span>
+        <span class="section-title">Temperamentos Hipocráticos</span>
+      </div>
+      <p class="section-desc">Para cada situação abaixo, escolha a opção que melhor descreve seu comportamento habitual, não o ideal ou o desejado.</p>
+      <div id="galenic-questions"></div>
+    </div>
+
+    <hr class="section-divider" id="div1" style="display:none">
+
+    <!-- SECTION 2: HEYMANS -->
+    <div id="section-heymans" style="display:none">
+      <div class="section-header">
+        <span class="section-tag tag-heymans">Modelo II</span>
+        <span class="section-title">Caracterologia de Heymans-Le Senne</span>
+      </div>
+      <p class="section-desc">Responda considerando seu padrão de funcionamento ao longo da vida, não períodos específicos de crise ou euforia.</p>
+      <div id="heymans-questions"></div>
+    </div>
+
+    <hr class="section-divider" id="div2" style="display:none">
+
+    <!-- SECTION 3: BIG FIVE -->
+    <div id="section-bigfive" style="display:none">
+      <div class="section-header">
+        <span class="section-tag tag-bigfive">Modelo III</span>
+        <span class="section-title">Big Five — BFI-44</span>
+      </div>
+      <p class="section-desc">Indique em que medida cada afirmação se aplica a você. Use a escala de 1 (discordo totalmente) a 5 (concordo totalmente).</p>
+      <div id="bigfive-questions"></div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-secondary" id="btn-back" onclick="goBack()" style="display:none">Voltar</button>
+      <div class="nav-spacer"></div>
+      <span class="error-msg" id="error-msg"></span>
+      <button class="btn btn-primary" id="btn-next" onclick="goNext()">Continuar</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results" id="results-view">
+    <div class="results-header">
+      <h2>Seu Mapa de Temperamento</h2>
+      <p>Três sistemas, três leituras. Cada resultado é calculado de forma independente.</p>
+    </div>
+    <div id="result-galenic" class="result-block"></div>
+    <div id="result-heymans" class="result-block"></div>
+    <div id="result-bigfive" class="result-block"></div>
+    <div class="synthesis" id="synthesis-block"></div>
+    <div class="restart-area">
+      <button class="btn btn-secondary" onclick="restart()">Refazer o teste</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+
+const galenicQuestions = [
+  // Each question: {id, text, type:'binary'|'likert', options if binary, dimension, polarity}
+  // Dimensions: E=Emotividade/Instabilidade, A=Atividade/Energia, Ex=Extroversão
+  // Galenic uses: Extroversão (Ex) + Neuroticismo/Instabilidade (N)
+  // We measure directly via behavioral items, then map to quadrant
+
+  { id:'g1', text:'Quando algo inesperado e negativo acontece, minha reação emocional inicial é intensa e rápida.', type:'likert', dim:'N', dir:1 },
+  { id:'g2', text:'Meu humor tende a ser estável e previsível ao longo dos dias.', type:'likert', dim:'N', dir:-1 },
+  { id:'g3', text:'Prefiro agir e depois refletir, do que planejar extensamente antes de começar.', type:'likert', dim:'Ex', dir:1 },
+  { id:'g4', text:'Em reuniões ou grupos, tendo a falar mais do que ouvir.', type:'likert', dim:'Ex', dir:1 },
+  { id:'g5', text:'Contratempos me afetam visivelmente e levo algum tempo para me reequilibrar.', type:'likert', dim:'N', dir:1 },
+  { id:'g6', text:'Prefiro ambientes agitados e cheios de pessoas a ambientes calmos e solitários.', type:'likert', dim:'Ex', dir:1 },
+  { id:'g7', text:'Minhas emoções tendem a ser moderadas, raramente chego a extremos de euforia ou tristeza.', type:'likert', dim:'N', dir:-1 },
+  { id:'g8', text:'Recarrego energia quando estou com outras pessoas, não quando estou sozinha.', type:'likert', dim:'Ex', dir:1 },
+  { id:'g9', text:'Costumo ruminar situações difíceis por mais tempo do que seria funcional.', type:'likert', dim:'N', dir:1 },
+  { id:'g10', text:'Sinto-me confortável tomando a iniciativa em situações sociais novas.', type:'likert', dim:'Ex', dir:1 },
+  { id:'g11', text:'Sou descrita por outras pessoas como alguém calma e difícil de perturbar.', type:'likert', dim:'N', dir:-1 },
+  { id:'g12', text:'Prefiro resolver problemas em grupo a trabalhar sozinha.', type:'likert', dim:'Ex', dir:1 },
+];
+
+const heymansQuestions = [
+  // Dimensão E: Emotividade (alta=E, baixa=nE)
+  { id:'h1', text:'Situações cotidianas menores — um comentário, uma mudança de planos — frequentemente provocam reações emocionais em mim.', type:'likert', dim:'E', dir:1 },
+  { id:'h2', text:'Costumo me envolver emocionalmente com causas, histórias ou situações que não me afetam diretamente.', type:'likert', dim:'E', dir:1 },
+  { id:'h3', text:'Em geral, eventos do dia a dia não me afetam emocionalmente de forma significativa.', type:'likert', dim:'E', dir:-1 },
+  { id:'h4', text:'Tenho dificuldade em manter neutralidade emocional em debates ou discussões que me importam.', type:'likert', dim:'E', dir:1 },
+  { id:'h5', text:'Minha vida emocional é intensa e variada — raramente me sinto indiferente a coisas ao meu redor.', type:'likert', dim:'E', dir:1 },
+
+  // Dimensão A: Atividade
+  { id:'h6', text:'Gosto de estar sempre ocupada com algum projeto ou tarefa — períodos longos sem fazer nada me incomodam.', type:'likert', dim:'A', dir:1 },
+  { id:'h7', text:'Quando tenho um objetivo, persigo com persistência mesmo diante de obstáculos.', type:'likert', dim:'A', dir:1 },
+  { id:'h8', text:'Prefiro um ritmo de vida mais tranquilo, com espaço para repouso e contemplação.', type:'likert', dim:'A', dir:-1 },
+  { id:'h9', text:'Costumo iniciar projetos por conta própria, sem precisar de motivação externa.', type:'likert', dim:'A', dir:1 },
+  { id:'h10', text:'Tenho facilidade em procrastinar tarefas mesmo quando sei que são importantes.', type:'likert', dim:'A', dir:-1 },
+
+  // Dimensão P/S: Ressonância (Primário=reage rápido/esquece, Secundário=reage lento/lembra)
+  { id:'h11', text:'Quando fico com raiva ou irritada, o sentimento passa relativamente rápido — raramente guardo mágoa.', type:'likert', dim:'P', dir:1 },
+  { id:'h12', text:'Experiências do passado (positivas ou negativas) continuam a influenciar meu estado de espírito por longos períodos.', type:'likert', dim:'P', dir:-1 },
+  { id:'h13', text:'Costumo agir por impulso e adaptar-me em seguida, em vez de planejar extensamente de antemão.', type:'likert', dim:'P', dir:1 },
+  { id:'h14', text:'Tenho um senso forte de continuidade — minhas experiências passadas moldam consistentemente como vejo o presente.', type:'likert', dim:'P', dir:-1 },
+  { id:'h15', text:'Esqueço facilmente ofensas e conflitos, preferindo focar no presente a remoer o que passou.', type:'likert', dim:'P', dir:1 },
+];
+
+const bigFiveQuestions = [
+  // BFI-44 items (John, Donahue & Kentle, 1991) — validated instrument
+  // O=Openness, C=Conscientiousness, E=Extraversion, A=Agreeableness, N=Neuroticism
+  // dir: 1=positive keying, -1=reverse keying
+  { id:'b1',  text:'É falador(a).', dim:'E', dir:1 },
+  { id:'b2',  text:'Tende a encontrar defeitos nos outros.', dim:'A', dir:-1 },
+  { id:'b3',  text:'Faz as coisas com cuidado e atenção.', dim:'C', dir:1 },
+  { id:'b4',  text:'É deprimido(a), melancólico(a).', dim:'N', dir:1 },
+  { id:'b5',  text:'É original, tem novas ideias.', dim:'O', dir:1 },
+  { id:'b6',  text:'É reservado(a).', dim:'E', dir:-1 },
+  { id:'b7',  text:'É prestativo(a) e não é egoísta com os outros.', dim:'A', dir:1 },
+  { id:'b8',  text:'Pode ser um tanto descuidado(a).', dim:'C', dir:-1 },
+  { id:'b9',  text:'É relaxado(a), lida bem com o estresse.', dim:'N', dir:-1 },
+  { id:'b10', text:'É curioso(a) sobre muitas coisas diferentes.', dim:'O', dir:1 },
+  { id:'b11', text:'É cheio(a) de energia.', dim:'E', dir:1 },
+  { id:'b12', text:'Começa brigas com os outros.', dim:'A', dir:-1 },
+  { id:'b13', text:'É um(a) trabalhador(a) de confiança.', dim:'C', dir:1 },
+  { id:'b14', text:'Pode ser tenso(a).', dim:'N', dir:1 },
+  { id:'b15', text:'É engenhoso(a), pensador(a) profundo(a).', dim:'O', dir:1 },
+  { id:'b16', text:'Gera muito entusiasmo.', dim:'E', dir:1 },
+  { id:'b17', text:'Tem uma natureza perdoadora.', dim:'A', dir:1 },
+  { id:'b18', text:'Tende a ser desorganizado(a).', dim:'C', dir:-1 },
+  { id:'b19', text:'Preocupa-se muito.', dim:'N', dir:1 },
+  { id:'b20', text:'Tem uma imaginação ativa.', dim:'O', dir:1 },
+  { id:'b21', text:'Tende a ser quieto(a).', dim:'E', dir:-1 },
+  { id:'b22', text:'Geralmente é de confiança.', dim:'A', dir:1 },
+  { id:'b23', text:'Tende a ser preguiçoso(a).', dim:'C', dir:-1 },
+  { id:'b24', text:'É emocionalmente estável, não se perturba facilmente.', dim:'N', dir:-1 },
+  { id:'b25', text:'É inventivo(a).', dim:'O', dir:1 },
+  { id:'b26', text:'Tem uma personalidade assertiva.', dim:'E', dir:1 },
+  { id:'b27', text:'Pode ser frio(a) e distante.', dim:'A', dir:-1 },
+  { id:'b28', text:'Persevera até a tarefa estar completa.', dim:'C', dir:1 },
+  { id:'b29', text:'Pode ter mudanças de humor.', dim:'N', dir:1 },
+  { id:'b30', text:'Valoriza experiências artísticas e estéticas.', dim:'O', dir:1 },
+  { id:'b31', text:'Às vezes é tímido(a) e inibido(a).', dim:'E', dir:-1 },
+  { id:'b32', text:'É atencioso(a) e gentil com quase todo mundo.', dim:'A', dir:1 },
+  { id:'b33', text:'Faz as coisas de forma eficiente.', dim:'C', dir:1 },
+  { id:'b34', text:'Permanece calmo(a) em situações tensas.', dim:'N', dir:-1 },
+  { id:'b35', text:'Prefere trabalho rotineiro.', dim:'O', dir:-1 },
+  { id:'b36', text:'É extrovertido(a), sociável.', dim:'E', dir:1 },
+  { id:'b37', text:'Às vezes é rude com os outros.', dim:'A', dir:-1 },
+  { id:'b38', text:'Faz planos e os cumpre.', dim:'C', dir:1 },
+  { id:'b39', text:'Fica nervoso(a) facilmente.', dim:'N', dir:1 },
+  { id:'b40', text:'Gosta de refletir, brincar com ideias.', dim:'O', dir:1 },
+  { id:'b41', text:'Tem poucos interesses artísticos.', dim:'O', dir:-1 },
+  { id:'b42', text:'Gosta de cooperar com os outros.', dim:'A', dir:1 },
+  { id:'b43', text:'É facilmente distraído(a).', dim:'C', dir:-1 },
+  { id:'b44', text:'É sofisticado(a) em arte, música ou literatura.', dim:'O', dir:1 },
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let currentSection = 0; // 0=galenic, 1=heymans, 2=bigfive
+const answers = {};
+
+// ─────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────
+
+function renderLikert(q, container) {
+  const block = document.createElement('div');
+  block.className = 'question-block';
+  block.innerHTML = `
+    <div class="question-num">${q.id.toUpperCase()}</div>
+    <div class="question-text">${q.text}</div>
+    <div class="likert">
+      ${[1,2,3,4,5].map(v => `
+        <label class="likert-option">
+          <input type="radio" name="${q.id}" value="${v}" onchange="answers['${q.id}']=${v}">
+          <span class="likert-btn">${v}</span>
+        </label>
+      `).join('')}
+    </div>
+    <div class="likert-labels">
+      <span>Discordo totalmente</span>
+      <span>Concordo totalmente</span>
+    </div>
+  `;
+  container.appendChild(block);
+}
+
+function renderBinary(q, container) {
+  const block = document.createElement('div');
+  block.className = 'question-block';
+  block.innerHTML = `
+    <div class="question-num">${q.id.toUpperCase()}</div>
+    <div class="question-text">${q.text}</div>
+    <div class="binary">
+      ${q.options.map((opt, i) => `
+        <div class="binary-btn" onclick="selectBinary('${q.id}', ${i+1}, this)">${opt}</div>
+      `).join('')}
+    </div>
+  `;
+  container.appendChild(block);
+}
+
+function selectBinary(id, val, el) {
+  answers[id] = val;
+  el.parentElement.querySelectorAll('.binary-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function initQuestions() {
+  const gc = document.getElementById('galenic-questions');
+  galenicQuestions.forEach(q => renderLikert(q, gc));
+  const hc = document.getElementById('heymans-questions');
+  heymansQuestions.forEach(q => renderLikert(q, hc));
+  const bc = document.getElementById('bigfive-questions');
+  bigFiveQuestions.forEach(q => renderLikert(q, bc));
+}
+
+// ─────────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────────
+
+function getSectionQuestions(sec) {
+  return [galenicQuestions, heymansQuestions, bigFiveQuestions][sec];
+}
+
+function validateSection(sec) {
+  const qs = getSectionQuestions(sec);
+  return qs.every(q => answers[q.id] !== undefined);
+}
+
+function updateProgress() {
+  const pct = [5, 38, 70, 100][currentSection];
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `Seção ${currentSection + 1} de 3`;
+}
+
+function showSection(sec) {
+  document.getElementById('section-galenic').style.display = sec === 0 ? 'block' : 'none';
+  document.getElementById('section-heymans').style.display = sec === 1 ? 'block' : 'none';
+  document.getElementById('section-bigfive').style.display = sec === 2 ? 'block' : 'none';
+  document.getElementById('div1').style.display = 'none';
+  document.getElementById('div2').style.display = 'none';
+  document.getElementById('btn-back').style.display = sec > 0 ? 'inline-block' : 'none';
+  document.getElementById('btn-next').textContent = sec === 2 ? 'Ver resultados' : 'Continuar';
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goNext() {
+  document.getElementById('error-msg').textContent = '';
+  if (!validateSection(currentSection)) {
+    document.getElementById('error-msg').textContent = 'Responda todas as questões desta seção antes de continuar.';
+    return;
+  }
+  if (currentSection < 2) {
+    currentSection++;
+    showSection(currentSection);
+  } else {
+    showResults();
+  }
+}
+
+function goBack() {
+  if (currentSection > 0) {
+    currentSection--;
+    showSection(currentSection);
+  }
+}
+
+function restart() {
+  Object.keys(answers).forEach(k => delete answers[k]);
+  currentSection = 0;
+  // reset radio buttons
+  document.querySelectorAll('input[type=radio]').forEach(r => r.checked = false);
+  document.querySelectorAll('.binary-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('form-view').style.display = 'block';
+  document.getElementById('results-view').style.display = 'none';
+  showSection(0);
+  window.scrollTo({ top: 0 });
+}
+
+// ─────────────────────────────────────────────
+// SCORING
+// ─────────────────────────────────────────────
+
+function scoreGalenic() {
+  // Dimensions: Ex (Extroversion) and N (Neuroticism/Instability)
+  let exSum = 0, exCount = 0, nSum = 0, nCount = 0;
+  galenicQuestions.forEach(q => {
+    const raw = answers[q.id];
+    const val = q.dir === -1 ? 6 - raw : raw;
+    if (q.dim === 'Ex') { exSum += val; exCount++; }
+    if (q.dim === 'N')  { nSum  += val; nCount++;  }
+  });
+  const ex = exSum / exCount; // 1-5
+  const n  = nSum  / nCount;
+  const highEx = ex >= 3;
+  const highN  = n  >= 3;
+
+  // Quadrant → temperament
+  // highEx + highN = Colérico
+  // highEx + lowN  = Sanguíneo
+  // lowEx  + highN = Melancólico
+  // lowEx  + lowN  = Fleumático
+  let type, subtitle, desc, color;
+  if (highEx && highN) {
+    type = 'Colérico'; subtitle = 'Extrovertido · Instável';
+    desc = 'O temperamento colérico combina alta energia social com alta reatividade emocional. Você tende a agir rápido, sentir com intensidade e expressar isso com clareza. Há força de liderança e capacidade de iniciar, mas também vulnerabilidade à impulsividade e ao desgaste relacional quando o ambiente não acompanha seu ritmo. A intensidade é simultaneamente seu recurso mais valioso e seu principal ponto de atrito.';
+    color = 'fill-rust';
+  } else if (highEx && !highN) {
+    type = 'Sanguíneo'; subtitle = 'Extrovertido · Estável';
+    desc = 'O temperamento sanguíneo combina abertura ao mundo social com estabilidade emocional. Você processa experiências com leveza, adapta-se bem a novos contextos e costuma ser percebida como agradável e energizante. O risco característico é a superficialidade — a facilidade de transitar entre estados e pessoas pode reduzir o grau de profundidade nos vínculos e nos projetos de longo prazo.';
+    color = 'fill-gold';
+  } else if (!highEx && highN) {
+    type = 'Melancólico'; subtitle = 'Introvertido · Instável';
+    desc = 'O temperamento melancólico combina orientação interna com alta sensibilidade emocional. Há profundidade analítica e capacidade de perceber nuances que outros ignoram, mas também tendência à ruminação e ao isolamento quando os sistemas internos são sobrecarregados. A vida interior é rica e complexa — o desafio está em traduzir essa riqueza em ação sem ser paralisada por ela.';
+    color = 'fill-slate';
+  } else {
+    type = 'Fleumático'; subtitle = 'Introvertido · Estável';
+    desc = 'O temperamento fleumático combina orientação interna com estabilidade emocional. Você tende a ser consistente, confiável e difícil de perturbar. Há uma solidez que outras pessoas frequentemente percebem como ponto de ancoragem em situações de tensão. O risco é a inércia — a mesma estabilidade que resiste ao caos pode resistir também à mudança necessária.';
+    color = 'fill-sage';
+  }
+  return { type, subtitle, desc, ex, n, color };
+}
+
+function scoreHeymans() {
+  let eSum=0, eCount=0, aSum=0, aCount=0, pSum=0, pCount=0;
+  heymansQuestions.forEach(q => {
+    const raw = answers[q.id];
+    const val = q.dir === -1 ? 6 - raw : raw;
+    if (q.dim === 'E') { eSum += val; eCount++; }
+    if (q.dim === 'A') { aSum += val; aCount++; }
+    if (q.dim === 'P') { pSum += val; pCount++; }
+  });
+  const e = eSum/eCount; // 1-5, >3 = Emotivo
+  const a = aSum/aCount; // 1-5, >3 = Ativo
+  const p = pSum/pCount; // 1-5, >3 = Primário
+
+  const isE = e >= 3;
+  const isA = a >= 3;
+  const isP = p >= 3;
+
+  // 8 types of Heymans-Le Senne
+  const typeMap = {
+    'EAP': { name:'Colérico', desc:'Emotivo, Ativo, Primário. Alta intensidade emocional que se converte rapidamente em ação. Você reage com força, age sem demora e descarrega a tensão com rapidez. Liderança natural, mas com risco de descontinuidade nos projetos de longo prazo.' },
+    'EAS': { name:'Apaixonado', desc:'Emotivo, Ativo, Secundário. A mais intensa das combinações: as emoções são profundas, a ação é persistente e o passado continua a resonar no presente. Grande capacidade de dedicação total a causas e projetos, com risco de rigidez e dificuldade de abandonar posições.' },
+    'EnAP': { name:'Sanguíneo', desc:'Emotivo, não-Ativo, Primário. Alta sensibilidade com baixa persistência de ação. Você sente com profundidade mas move-se por ondas de interesse. Criatividade e capacidade de conexão emocional, com risco de dispersão.' },
+    'EnAS': { name:'Sentimental', desc:'Emotivo, não-Ativo, Secundário. Alta sensibilidade interna com tendência à introspecção e à ressonância prolongada das experiências. A vida interior é rica e intensa; a ação é lenta e deliberada. Profundidade, com risco de isolamento.' },
+    'nEAP': { name:'Fleumático', desc:'não-Emotivo, Ativo, Primário. Baixa reatividade emocional com alta disposição para agir. Você é pragmático(a), consistente e difícil de perturbar. A ação vem do hábito e da lógica, não da emoção. Confiabilidade, com risco de frieza relacional.' },
+    'nEAS': { name:'Amorfo', desc:'não-Emotivo, não-Ativo, Secundário. Baixa emotividade e baixa atividade com ressonância prolongada. Tendência ao conservadorismo, à rotina e à resistência à mudança. Estabilidade, com risco de estagnação.' },
+    'nEnAP': { name:'Nervoso', desc:'não-Emotivo, não-Ativo, Primário. Baixa atividade com reatividade de curto prazo. Você pode agir por impulso em momentos específicos mas sem sustentação. Tendência à irregularidade e à dependência de estímulos externos.' },
+    'nEnAS': { name:'Apático', desc:'não-Emotivo, não-Ativo, Secundário. A combinação de menor ativação em todas as dimensões. Ritmo lento, reatividade reduzida, memória emocional discreta. Serenidade, com risco de indiferença e baixo engajamento.' },
+  };
+
+  const key = `${isE?'E':'nE'}${isA?'A':'nA'}${isP?'P':'S'}`;
+  const result = typeMap[key] || { name:'Indefinido', desc:'Perfil limítrofe entre tipos.' };
+  return { type:result.name, desc:result.desc, isE, isA, isP, e, a, p, key };
+}
+
+function scoreBigFive() {
+  const dims = { O:[], C:[], E:[], A:[], N:[] };
+  bigFiveQuestions.forEach(q => {
+    const raw = answers[q.id];
+    const val = q.dir === -1 ? 6 - raw : raw;
+    dims[q.dim].push(val);
+  });
+  const scores = {};
+  Object.keys(dims).forEach(d => {
+    scores[d] = dims[d].reduce((a,b)=>a+b,0) / dims[d].length;
+  });
+
+  const labels = {
+    O: { name:'Abertura', high:'Curiosidade intelectual ampla, imaginação ativa, apreciação estética marcada, abertura a novas ideias e experiências.', low:'Preferência por rotina e familiaridade, abordagem pragmática e concreta, foco no estabelecido.' },
+    C: { name:'Conscienciosidade', high:'Alta organização, autodisciplina, orientação a objetivos, confiabilidade e planejamento deliberado.', low:'Flexibilidade, espontaneidade, menor rigidez com prazos e estrutura.' },
+    E: { name:'Extroversão', high:'Energia social, assertividade, busca por estimulação externa, tendência à sociabilidade.', low:'Introversão: processamento interno preferencial, seletividade social, recarregamento em solitude.' },
+    A: { name:'Amabilidade', high:'Cooperação, confiança nos outros, empatia, evitação de conflito.', low:'Assertividade crítica, ceticismo interpessoal, disposição para confronto quando necessário.' },
+    N: { name:'Neuroticismo', high:'Alta reatividade emocional, tendência à ansiedade, instabilidade de humor, processamento intenso de ameaças.', low:'Estabilidade emocional, resiliência, baixa reatividade a estressores.' },
+  };
+
+  return { scores, labels };
+}
+
+// ─────────────────────────────────────────────
+// RENDER RESULTS
+// ─────────────────────────────────────────────
+
+function pct(score) { return Math.round(((score-1)/4)*100); }
+
+function showResults() {
+  document.getElementById('form-view').style.display = 'none';
+  const rv = document.getElementById('results-view');
+  rv.style.display = 'block';
+
+  const gal = scoreGalenic();
+  const hey = scoreHeymans();
+  const big = scoreBigFive();
+
+  // ── GALENIC ──
+  document.getElementById('result-galenic').innerHTML = `
+    <div class="result-block-header">
+      <span class="section-tag tag-galenic">Modelo I</span>
+      <h3>Temperamentos Hipocráticos</h3>
+    </div>
+    <div class="result-block-body">
+      <div class="type-name">${gal.type}</div>
+      <div class="type-subtitle">${gal.subtitle}</div>
+      <div class="type-desc">${gal.desc}</div>
+      <div class="score-row">
+        <div class="score-label"><span>Extroversão</span><span>${pct(gal.ex)}%</span></div>
+        <div class="score-bar-bg"><div class="score-bar-fill ${gal.color}" style="width:${pct(gal.ex)}%"></div></div>
+      </div>
+      <div class="score-row">
+        <div class="score-label"><span>Instabilidade Emocional</span><span>${pct(gal.n)}%</span></div>
+        <div class="score-bar-bg"><div class="score-bar-fill ${gal.color}" style="width:${pct(gal.n)}%"></div></div>
+      </div>
+    </div>
+  `;
+
+  // ── HEYMANS ──
+  const dimLabels = [
+    { label:'Emotividade', val: hey.isE, on:'Emotivo', off:'não-Emotivo' },
+    { label:'Atividade', val: hey.isA, on:'Ativo', off:'não-Ativo' },
+    { label:'Ressonância', val: hey.isP, on:'Primário (P)', off:'Secundário (S)' },
+  ];
+  document.getElementById('result-heymans').innerHTML = `
+    <div class="result-block-header">
+      <span class="section-tag tag-heymans">Modelo II</span>
+      <h3>Caracterologia de Heymans-Le Senne</h3>
+    </div>
+    <div class="result-block-body">
+      <div class="type-name">${hey.type}</div>
+      <div class="type-subtitle">${hey.key}</div>
+      <div class="dim-chips">
+        ${dimLabels.map(d => `<span class="dim-chip ${d.val?'chip-on':'chip-off'}">${d.val ? d.on : d.off}</span>`).join('')}
+      </div>
+      <div class="type-desc">${hey.desc}</div>
+      <div class="score-row">
+        <div class="score-label"><span>Emotividade</span><span>${pct(hey.e)}%</span></div>
+        <div class="score-bar-bg"><div class="score-bar-fill fill-rust" style="width:${pct(hey.e)}%"></div></div>
+      </div>
+      <div class="score-row">
+        <div class="score-label"><span>Atividade</span><span>${pct(hey.a)}%</span></div>
+        <div class="score-bar-bg"><div class="score-bar-fill fill-rust" style="width:${pct(hey.a)}%"></div></div>
+      </div>
+      <div class="score-row">
+        <div class="score-label"><span>Ressonância Primária</span><span>${pct(hey.p)}%</span></div>
+        <div class="score-bar-bg"><div class="score-bar-fill fill-rust" style="width:${pct(hey.p)}%"></div></div>
+      </div>
+    </div>
+  `;
+
+  // ── BIG FIVE ──
+  const dimOrder = ['O','C','E','A','N'];
+  const fillClass = { O:'fill-sage', C:'fill-sage', E:'fill-sage', A:'fill-sage', N:'fill-slate' };
+  document.getElementById('result-bigfive').innerHTML = `
+    <div class="result-block-header">
+      <span class="section-tag tag-bigfive">Modelo III</span>
+      <h3>Big Five — BFI-44</h3>
+    </div>
+    <div class="result-block-body">
+      ${dimOrder.map(d => {
+        const s = big.scores[d];
+        const high = s >= 3;
+        return `
+          <div class="score-row" style="margin-bottom:20px">
+            <div class="score-label" style="margin-bottom:6px">
+              <span style="font-size:13px;color:var(--text-primary)">${big.labels[d].name}</span>
+              <span>${pct(s)}%</span>
+            </div>
+            <div class="score-bar-bg"><div class="score-bar-fill ${fillClass[d]}" style="width:${pct(s)}%"></div></div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;line-height:1.5">${high ? big.labels[d].high : big.labels[d].low}</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  // ── SYNTHESIS ──
+  renderSynthesis(gal, hey, big);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderSynthesis(gal, hey, big) {
+  // ── Raw scores normalized to 0-1 ──
+  const galEx  = (gal.ex - 1) / 4;   // galenic extroversion
+  const galN   = (gal.n  - 1) / 4;   // galenic instability
+  const heyE   = (hey.e  - 1) / 4;   // heymans emotivity
+  const heyA   = (hey.a  - 1) / 4;   // heymans activity
+  const heyP   = (hey.p  - 1) / 4;   // heymans primary resonance (low = secondary)
+  const heyS   = 1 - heyP;            // secondary resonance
+  const bO     = (big.scores.O - 1) / 4;
+  const bC     = (big.scores.C - 1) / 4;
+  const bE     = (big.scores.E - 1) / 4;
+  const bA     = (big.scores.A - 1) / 4;
+  const bN     = (big.scores.N - 1) / 4;
+
+  // ── Key divergences ──
+  const emotionDivergence = Math.abs(galN - bN); // galenic instability vs Big Five neuroticism
+  const hasEmotionDivergence = emotionDivergence > 0.2;
+  const extraversionAgreement = Math.abs(galEx - bE) < 0.25;
+  const activityVsConscious = Math.abs(heyA - bC) > 0.2;
+
+  // ── Qualitative intensity labels ──
+  function level(v) {
+    if (v >= 0.75) return 'muito alto';
+    if (v >= 0.58) return 'alto';
+    if (v >= 0.42) return 'moderado';
+    if (v >= 0.25) return 'baixo';
+    return 'muito baixo';
+  }
+
+  // ── Suppression inference ──
+  const suppressionGap = bN - galN;
+  const hasSuppression = suppressionGap > 0.2;
+
+  // ── Introversion type ──
+  const isAmbiverted = bE >= 0.38 && bE <= 0.62;
+  const isClearlyIntroverted = bE < 0.38 && galEx < 0.35;
+
+  // ── Conscientiousness + Openness tension ──
+  const hasOCTension = bO > 0.6 && bC > 0.6;
+
+  // ── Secondary resonance depth ──
+  const deepSecondary = heyS > 0.6;
+  const veryDeepSecondary = heyS > 0.75;
+
+  // ── Amability + Neuroticism conflict absorption ──
+  const conflictAbsorption = bA > 0.55 && bN > 0.55;
+
+  // ── Activity deficit ──
+  const activityDeficit = heyA < 0.45 && bC > 0.6;
+
+  // ── Build sections ──
+
+  // 1. Summary grid
+  const bigHighlights = ['O','C','E','A','N']
+    .filter(d => big.scores[d] >= 3.6 || big.scores[d] <= 2.4)
+    .map(d => `${big.labels[d].name} ${big.scores[d] >= 3.6 ? '↑' : '↓'}`)
+    .join(', ') || 'Perfil centrado';
+
+  // 2. Tension blocks
+  let tensionBlocks = '';
+
+  if (hasEmotionDivergence) {
+    const direction = suppressionGap > 0 ? 'superior' : 'inferior';
+    const mag = Math.round(emotionDivergence * 100);
+    tensionBlocks += `
+      <div class="syn-block divergence">
+        <div class="syn-block-label">Divergência · Reatividade emocional</div>
+        <p>O modelo galênico indica instabilidade emocional <strong>${level(galN)}</strong> (${Math.round(galN*100)}%) enquanto o Big Five registra Neuroticismo <strong>${level(bN)}</strong> (${Math.round(bN*100)}%) — diferença de ${mag} pontos percentuais entre construtos que medem territórios sobrepostos.</p>
+        <p>${hasSuppression
+          ? `A explicação mais defensável é que os dois instrumentos capturaram camadas diferentes do mesmo fenômeno: o bloco galênico mede comportamento observável e apresentação social, o BFI-44 mede experiência subjetiva interna. A diferença de ${mag}pp sugere <strong>supressão expressiva ativa</strong> — reatividade interna ${level(bN)}, externalização comportamental contida. Pesquisas de James Gross (1998) sobre regulação emocional documentam que esse padrão tem custo cognitivo e fisiológico cumulativo, especialmente em períodos de estresse sustentado.`
+          : `A diferença pode refletir que os itens galênicos capturam comportamento observável (como você age) enquanto o BFI-44 captura disposições internas (como você se sente). O perfil é internamente mais reativo do que externalmente visível.`
+        }</p>
+      </div>`;
+  }
+
+  if (!extraversionAgreement) {
+    tensionBlocks += `
+      <div class="syn-block divergence">
+        <div class="syn-block-label">Divergência · Extroversão</div>
+        <p>O modelo galênico registra Extroversão <strong>${level(galEx)}</strong> (${Math.round(galEx*100)}%) e o Big Five registra ${Math.round(bE*100)}% — perfil <strong>${isAmbiverted ? 'ambiverto' : bE > galEx ? 'mais extrovertido no traço do que no comportamento' : 'mais introvertido no traço do que no comportamento'}</strong>. Os dois instrumentos medem dimensões distintas: o galênico mede comportamento social observável em contextos cotidianos; o Big Five mede disposição de traço mais ampla, incluindo preferências, energia e assertividade.</p>
+        <p>${isAmbiverted
+          ? 'O resultado de ' + Math.round(bE*100) + '% no Big Five indica zona de ambiversão — sem polarização clara. A introversão comportamental (galênica) coexiste com flexibilidade situacional: contextos de competência estabelecida ou interesse genuíno tendem a ativar a orientação mais extrovertida do traço.'
+          : 'A discrepância aponta para introversão situacional: o comportamento social é mais contido do que o traço subjacente, provavelmente por seletividade ou por custo percebido de engajamento social em contextos não estruturados.'
+        }</p>
+      </div>`;
+  }
+
+  if (activityDeficit) {
+    tensionBlocks += `
+      <div class="syn-block tension">
+        <div class="syn-block-label">Tensão · Atividade vs. Conscienciosidade</div>
+        <p>Heymans registra Atividade <strong>${level(heyA)}</strong> (${Math.round(heyA*100)}%) enquanto o Big Five indica Conscienciosidade <strong>${level(bC)}</strong> (${Math.round(bC*100)}%). Esta não é uma contradição — é uma distinção funcional importante.</p>
+        <p>No sistema de Heymans, Atividade descreve <strong>frequência e espontaneidade de iniciação</strong>: o quanto a ação é o modo primário de resposta ao ambiente. No Big Five, Conscienciosidade descreve <strong>qualidade e rigor da execução</strong> quando a ação ocorre. O perfil que emerge é: iniciação baixa (não-Ativo), execução rigorosa (Conscienciosidade alta). A consequência prática é que projetos que dependem de motivação intrínseca para começar têm atrito de entrada maior, mas os que chegam à fase de execução tendem a ser tratados com alto padrão de cuidado.</p>
+      </div>`;
+  }
+
+  if (hasOCTension) {
+    tensionBlocks += `
+      <div class="syn-block tension">
+        <div class="syn-block-label">Tensão · Abertura vs. Conscienciosidade</div>
+        <p>Abertura <strong>${level(bO)}</strong> (${Math.round(bO*100)}%) e Conscienciosidade <strong>${level(bC)}</strong> (${Math.round(bC*100)}%) são dimensões independentes do Big Five (correlação próxima de zero na população geral), o que torna este perfil estatisticamente menos comum. McCrae e Costa (1997) observaram que a combinação de ambas elevadas produz pensamento de longo alcance com exigência de rigor na execução.</p>
+        <p>A tensão operacional é a seguinte: <strong>Abertura</strong> gera continuamente novas possibilidades, conexões e linhas de desenvolvimento. <strong>Conscienciosidade</strong> exige que cada uma seja tratada com seriedade antes de ser descartada ou concluída. Em um perfil com Ressonância Secundária ${level(heyS)} e Atividade ${level(heyA)}, isso produz acumulação: múltiplos projetos em processamento interno simultâneo, com dificuldade de selecionar o que merece ação prioritária. O resultado típico é perfeccionismo estrutural — não como traço de caráter, mas como consequência lógica de dois sistemas em conflito.</p>
+      </div>`;
+  }
+
+  // 3. Integrated pattern
+  let patternText = '';
+
+  // Core pattern description based on scores
+  const coreIntroversion = galEx < 0.35;
+  const richInnerLife = heyE > 0.6 && heyS > 0.6;
+  const highCapacity = bO > 0.65 && bC > 0.65;
+  const internalReactive = bN > 0.6;
+
+  if (richInnerLife && internalReactive) {
+    patternText += `<p>O padrão de funcionamento central que os três sistemas descrevem em conjunto é uma <strong>arquitetura cognitiva e emocional de alto processamento interno com baixa externalização proporcional</strong>. Emotividade ${level(heyE)}, Ressonância Secundária ${level(heyS)} e Neuroticismo ${level(bN)} formam um sistema de processamento profundo e de longa duração: experiências chegam com intensidade e continuam operacionais por períodos extensos. A contenção comportamental (Extroversão galênica ${level(galEx)}) não é ausência de reatividade — é gestão dela, com custo.</p>`;
+  }
+
+  if (highCapacity) {
+    patternText += `<p>A combinação de Abertura ${level(bO)} com Conscienciosidade ${level(bC)} posiciona este perfil no registro de <strong>pensamento de alta capacidade com exigência de rigor</strong>. A síntese de campos distintos é um modo natural de funcionamento, não um esforço deliberado. O custo está na conversão: o processamento interno é extensivo, a entrega externamente visível é seletiva e frequentemente atrasada em relação à maturidade interna do pensamento.</p>`;
+  }
+
+  if (conflictAbsorption) {
+    patternText += `<p>Amabilidade ${level(bA)} combinada com Neuroticismo ${level(bN)} e perfil Secundário produz um padrão específico de <strong>absorção interna do conflito interpessoal</strong>: a percepção de injustiça ou agressão é intensa, a resposta comportamental é contida ou atrasada, e o processamento interno do evento persiste. O que em um perfil colérico ou Primário geraria descarga comportamental imediata, aqui gera elaboração interna prolongada sem resolução relacional correspondente. O custo é cumulativo em contextos de exposição sustentada a ambientes adversos.</p>`;
+  }
+
+  // 4. Strengths and risks
+  let strengthsBlocks = '';
+  let risksBlocks = '';
+
+  // Strengths
+  if (richInnerLife && highCapacity) {
+    strengthsBlocks += `
+      <div class="syn-block strength">
+        <div class="syn-block-label">Força · Profundidade analítica sustentada</div>
+        <p>A combinação de Ressonância Secundária ${level(heyS)}, Abertura ${level(bO)} e Emotividade ${level(heyE)} produz pensamento que <strong>permanece no problema até esgotá-lo</strong>. Perfis Primários abandonam o problema quando a urgência emocional passa; perfis Secundários com alta Emotividade continuam processando mesmo após a tensão externa ter cessado. Isso gera profundidade analítica que pensadores mais reativos e de ciclo curto tipicamente não alcançam.</p>
+      </div>`;
+  }
+
+  if (bC > 0.65 && heyS > 0.6) {
+    strengthsBlocks += `
+      <div class="syn-block strength">
+        <div class="syn-block-label">Força · Consistência de posição sob pressão</div>
+        <p>Conscienciosidade ${level(bC)} combinada com Ressonância Secundária ${level(heyS)} produz resistência estrutural a revisões oportunistas de posição. O passado continua ativo e serve como âncora de coerência. Em contextos onde a maioria cede à pressão social ou institucional, este perfil tende a <strong>manter posição quando a posição é fundamentada</strong> — o que tem valor estratégico diferenciado em contextos profissionais de alta complexidade.</p>
+      </div>`;
+  }
+
+  if (bO > 0.65 && heyS > 0.6) {
+    strengthsBlocks += `
+      <div class="syn-block strength">
+        <div class="syn-block-label">Força · Integração interdisciplinar</div>
+        <p>Abertura ${level(bO)} em um perfil de processamento Secundário profundo tende a produzir <strong>síntese de campos distintos</strong>, não apenas acumulação de conhecimento. A diferença é funcional: erudição é armazenar; integração é encontrar estrutura comum entre domínios que não se comunicam. Este é um modo natural de funcionamento para este perfil, não um esforço deliberado.</p>
+      </div>`;
+  }
+
+  // Risks
+  if (activityDeficit && hasOCTension) {
+    risksBlocks += `
+      <div class="syn-block risk">
+        <div class="syn-block-label">Vulnerabilidade · Assimetria entre processamento e entrega</div>
+        <p>A combinação de Atividade ${level(heyA)} (Heymans) com Abertura e Conscienciosidade altas produz o risco central deste perfil: <strong>o processamento interno é extensivo, a entrega externamente visível é seletiva e atrasada</strong>. Em contextos onde autoridade e competência são inferidas por presença e produção pública consistente, essa assimetria é o principal obstáculo — não a qualidade do que é produzido, mas a quantidade do que é visível. Para compensar, sistemas de estrutura externa são mais eficazes do que disciplina autoimpostada: deadlines reais com interlocutores que aguardam entregáveis específicos, e critérios pré-definidos de "suficientemente pronto" por projeto.</p>
+      </div>`;
+  }
+
+  if (deepSecondary && internalReactive) {
+    risksBlocks += `
+      <div class="syn-block risk">
+        <div class="syn-block-label">Vulnerabilidade · Ressonância temporal e custo de encerramento</div>
+        <p>Ressonância Secundária ${level(heyS)} combinada com Neuroticismo ${level(bN)} produz ciclos de processamento longos que <strong>não se encerram por decisão voluntária</strong>. Situações de injustiça, ruptura de confiança ou perda significativa continuam ativas internamente por períodos extensos. Tentar fechar artificialmente esse processamento por disciplina cognitiva sem que ele esteja completo tipicamente resulta em falso encerramento, com o conteúdo retornando posteriormente com maior custo. O que funciona é <strong>compartimentalização temporal deliberada</strong> — sessões definidas de processamento, separadas funcionalmente de períodos de construção e entrega.</p>
+      </div>`;
+  }
+
+  if (conflictAbsorption) {
+    risksBlocks += `
+      <div class="syn-block risk">
+        <div class="syn-block-label">Vulnerabilidade · Custo cumulativo em ambientes adversos</div>
+        <p>O padrão de absorção interna do conflito — Amabilidade ${level(bA)}, Neuroticismo ${level(bN)}, Secundário ${level(heyS)} — é especialmente custoso em exposição sustentada a ambientes de injustiça ou hostilidade, porque todos os sistemas que tornam o processamento mais pesado estão simultaneamente elevados e o mecanismo natural de descarga (confronto, externalização) é inibido. <strong>O custo não é imediato, é acumulativo</strong>, e frequentemente só se torna visível quando já atingiu um nível alto. Identificar precocemente ambientes com essa configuração e sair deles antes do ponto de acumulação é uma decisão de gestão de risco, não de fraqueza.</p>
+      </div>`;
+  }
+
+  // ── Render ──
+  document.getElementById('synthesis-block').innerHTML = `
+    <h3>Síntese Interpretativa</h3>
+    <p class="synthesis-intro">Leitura cruzada dos três sistemas. As divergências entre modelos são tratadas como informação, não como ruído — cada uma revela uma faceta que os outros sistemas não capturam isoladamente.</p>
+
+    <div class="synthesis-grid">
+      <div class="syn-cell">
+        <div class="syn-cell-label">Hipocrático</div>
+        <div class="syn-cell-value">${gal.type}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px">${gal.subtitle}</div>
+      </div>
+      <div class="syn-cell">
+        <div class="syn-cell-label">Heymans-Le Senne</div>
+        <div class="syn-cell-value">${hey.type}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px">${hey.key}</div>
+      </div>
+      <div class="syn-cell">
+        <div class="syn-cell-label">Big Five · Destaque</div>
+        <div class="syn-cell-value" style="font-size:14px;line-height:1.5">${bigHighlights}</div>
+      </div>
+    </div>
+
+    ${tensionBlocks ? `
+    <div class="syn-section">
+      <div class="syn-section-title">Convergências e Divergências entre Sistemas</div>
+      ${tensionBlocks}
+    </div>` : ''}
+
+    ${patternText ? `
+    <div class="syn-section">
+      <div class="syn-section-title">Padrão de Funcionamento Integrado</div>
+      <div class="syn-block convergence">
+        <div class="syn-block-label">Leitura cruzada</div>
+        ${patternText}
+      </div>
+    </div>` : ''}
+
+    ${strengthsBlocks ? `
+    <div class="syn-section">
+      <div class="syn-section-title">Pontos de Força Estruturais</div>
+      ${strengthsBlocks}
+    </div>` : ''}
+
+    ${risksBlocks ? `
+    <div class="syn-section">
+      <div class="syn-section-title">Vulnerabilidades Estruturais</div>
+      ${risksBlocks}
+    </div>` : ''}
+  `;
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+initQuestions();
+showSection(0);
+</script>
+</body>
+</html>
